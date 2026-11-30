@@ -2066,7 +2066,7 @@
                         const content = await page.getTextContent();
                         const linesMap = {};
                         content.items.forEach(item => {
-                            const y = Math.round(item.transform[5] / 6) * 6;
+                            const y = Math.round(item.transform[5] / 5) * 5;
                             if (!linesMap[y]) linesMap[y] = [];
                             linesMap[y].push({ x: item.transform[4], str: item.str });
                         });
@@ -2120,44 +2120,101 @@
         function extractItemsFromPoText(text) {
             const lines = text.split('\n').map(l => l.replace(/[|_]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
             const results = [];
-            const lineRegexWithUnit = /^(\d{1,2})[.)]?\s+(.+?)\s+([\d.,]+)\s*(Kg|Ltr|Zak|Dus|Sak|Btl|Pcs|Liter|Ton)\s+(?:Rp\.?\s*)?([\d.,]+)\s+(?:Rp\.?\s*)?([\d.,]+)/i;
-            const lineRegexFallback = /^(\d{1,2})[.)]?\s+(.+?)\s+([\d.,]+)\s+(?:Rp\.?\s*)([\d.,]+)\s+(?:Rp\.?\s*)([\d.,]+)/i;
 
             lines.forEach((line, idx) => {
-                if (/^(jumlah|total|sub\s*total|ppn|note|catatan)/i.test(line)) return;
-                let match = line.match(lineRegexWithUnit);
-                let name = '', qty = 0, unit = 'Kg', unitPrice = 0, totalVal = 0;
+                // Lewati baris header atau footer total
+                if (/^(no\.?|nama\s*barang|jumlah|total|sub\s*total|ppn|note|catatan)/i.test(line)) return;
 
-                if (match) {
-                    name = match[2].trim();
-                    qty = parseIndoNumber(match[3]);
-                    unit = match[4];
-                    unitPrice = parseIndoNumber(match[5]);
-                    totalVal = parseIndoNumber(match[6]);
+                // Cek apakah baris diawali nomor urut 1..99
+                const numMatch = line.match(/^(\d{1,2})[.)]?\s+(.+)$/);
+                if (!numMatch) return;
+
+                const restOfLine = numMatch[2].trim();
+
+                // Cari semua nominal uang Rp di bagian kanan baris (Harga Satuan & Total)
+                const rpMatches = [...restOfLine.matchAll(/Rp\.?\s*([\d.,]+)/gi)];
+                let unitPrice = 0;
+                let totalVal = 0;
+                let beforePricePart = restOfLine;
+
+                if (rpMatches.length >= 2) {
+                    unitPrice = parseIndoNumber(rpMatches[rpMatches.length - 2][1]);
+                    totalVal = parseIndoNumber(rpMatches[rpMatches.length - 1][1]);
+                    beforePricePart = restOfLine.slice(0, rpMatches[rpMatches.length - 2].index).trim();
                 } else {
-                    match = line.match(lineRegexFallback);
-                    if (match) {
-                        name = match[2].trim();
-                        qty = parseIndoNumber(match[3]);
-                        unit = 'Kg';
-                        unitPrice = parseIndoNumber(match[4]);
-                        totalVal = parseIndoNumber(match[5]);
+                    // Cadangan jika OCR tidak membaca huruf "Rp"
+                    const numTokens = [...restOfLine.matchAll(/(?:^|\s)([\d]{1,3}(?:\.[\d]{3})+(?:,[\d]+)?|[\d]{4,}(?:,[\d]+)?)(?=\s|$)/g)];
+                    if (numTokens.length >= 2) {
+                        unitPrice = parseIndoNumber(numTokens[numTokens.length - 2][1]);
+                        totalVal = parseIndoNumber(numTokens[numTokens.length - 1][1]);
+                        beforePricePart = restOfLine.slice(0, numTokens[numTokens.length - 2].index).trim();
                     }
                 }
 
-                if (qty > 0 && (unitPrice > 0 || totalVal > 0)) {
-                    let packSize = 1;
-                    let packType = /dus/i.test(name) ? 'Dus' : (/zak/i.test(name) ? 'Zak' : 'Sak');
-                    const multMatch = name.match(/x\s*(\d+)\s*(btl|pcs|bks)/i);
-                    const kgMatch = name.match(/@\s*(\d+)\s*kg/i);
-                    if (multMatch) {
-                        packSize = parseInt(multMatch[1], 10) || 1;
-                        packType = 'Dus';
-                    } else if (kgMatch) {
-                        packSize = parseInt(kgMatch[1], 10) || 1;
-                        packType = 'Zak';
-                    }
+                if (unitPrice <= 0 && totalVal <= 0) return;
 
+                // Ekstrak Nama Barang, Kemasan (Zak/Dus), dan Qty/Unit dari bagian kiri sebelum kolom Harga
+                let name = beforePricePart;
+                let qty = 0;
+                let unit = 'Kg';
+                let packCount = 0;
+                let packType = /dus/i.test(beforePricePart) ? 'Dus' : 'Zak';
+
+                // Pola 1: Ada format "300 Zak / 15.000 Kg" atau "7 Dus / 70 Ltr" atau "25 Dus / 150 Kg"
+                const dualQtyMatch = beforePricePart.match(/^(.*?)\s+(?:(\d+(?:[.,]\d+)?)\s*(Zak|Dus|Sak)\s*\/?\s*(\d+(?:[.,]\d+)?)\s*(Kg|Ltr|Liter|Btl|Pcs|Zak|Dus|Sak)|(\d+(?:[.,]\d+)?)\s*(Kg|Ltr|Liter|Btl|Pcs)\s+(\d+(?:[.,]\d+)?)\s*(Zak|Dus|Sak)\s*\/?)$/i);
+
+                if (dualQtyMatch) {
+                    name = dualQtyMatch[1].trim();
+                    if (dualQtyMatch[2]) {
+                        packCount = parseIndoNumber(dualQtyMatch[2]);
+                        packType = dualQtyMatch[3];
+                        qty = parseIndoNumber(dualQtyMatch[4]);
+                        unit = dualQtyMatch[5];
+                    } else {
+                        qty = parseIndoNumber(dualQtyMatch[6]);
+                        unit = dualQtyMatch[7];
+                        packCount = parseIndoNumber(dualQtyMatch[8]);
+                        packType = dualQtyMatch[9];
+                    }
+                } else {
+                    // Pola 2: Satuan tunggal di ujung sebelum Harga, misal "TSP 46 @ 50 kg 15.000 Kg"
+                    const singleQtyMatch = beforePricePart.match(/^(.*?)\s+([\d.,]+)\s*(Kg|Ltr|Liter|Zak|Dus|Sak|Btl|Pcs|Ton)$/i);
+                    if (singleQtyMatch) {
+                        name = singleQtyMatch[1].trim();
+                        qty = parseIndoNumber(singleQtyMatch[2]);
+                        unit = singleQtyMatch[3];
+                    }
+                }
+
+                // Deteksi isi kemasan per Dus/Zak dari teks nama barang (misal "@ 50 kg" atau "x 100 btl")
+                let packSize = 1;
+                const multMatch = name.match(/x\s*(\d+)\s*(btl|pcs|bks)/i);
+                const kgMatch = name.match(/@\s*(\d+)\s*kg/i);
+                if (multMatch) {
+                    packSize = parseInt(multMatch[1], 10) || 1;
+                    packType = 'Dus';
+                } else if (kgMatch) {
+                    packSize = parseInt(kgMatch[1], 10) || 1;
+                    packType = 'Zak';
+                }
+
+                // Jika Total PO dibagi Harga Satuan adalah jumlah Btl/Pcs (seperti Amino Foliar 700 Btl atau Sprayer 500 Pcs),
+                // otomatis sesuaikan Qty & Unit agar perhitungan DPP satuan langsung tepat!
+                if (unitPrice > 0 && totalVal > 0 && Math.abs((qty * unitPrice) - totalVal) > 5) {
+                    const exactQty = Math.round((totalVal / unitPrice) * 100) / 100;
+                    if (exactQty > 0) {
+                        qty = exactQty;
+                        if (/btl/i.test(name)) unit = 'Btl';
+                        else if (/pcs/i.test(name)) unit = 'Pcs';
+                    }
+                }
+
+                // Tambahkan info jumlah Zak/Dus ke nama barang jika terbaca
+                if (packCount > 0 && !new RegExp(`\\(${packCount}\\s*${packType}\\)`, 'i').test(name)) {
+                    name = `${name} (${formatInputDisplay(packCount)} ${packType})`;
+                }
+
+                if (qty > 0) {
                     results.push({
                         id: Date.now() + idx,
                         name,
