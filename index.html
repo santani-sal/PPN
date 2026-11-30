@@ -378,7 +378,9 @@
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-stone-800 mb-1">Discount Tambahan Total (Rp)</label>
-                            <input type="number" id="inp-extra-discount" value="0" min="0" oninput="updatePreview()"
+                            <input type="text" inputmode="decimal" id="inp-extra-discount" value="" placeholder="0"
+                                oninput="handleNumericInput(this); updatePreview()"
+                                onblur="formatInputOnBlur(this); updatePreview()"
                                 class="w-full px-3.5 py-2.5 rounded-xl border-2 border-stone-300 bg-white text-base font-bold focus:border-[#C81E25] outline-none" />
                         </div>
                     </div>
@@ -1431,7 +1433,7 @@
         function updateItemVal(id, field, val) {
             piItems = piItems.map(item => {
                 if (item.id === id) {
-                    return { ...item, [field]: field === 'name' || field === 'unit' ? val : (parseFloat(val) || 0) };
+                    return { ...item, [field]: field === 'name' || field === 'unit' ? val : parseIndoNumber(val) };
                 }
                 return item;
             });
@@ -1464,7 +1466,10 @@
                     <div class="grid grid-cols-4 gap-2">
                         <div>
                             <label class="block text-xs font-bold text-stone-700 mb-0.5">Qty</label>
-                            <input type="number" step="any" value="${item.qty || ''}" placeholder="0" oninput="updateItemVal(${item.id}, 'qty', this.value)"
+                            <input type="text" inputmode="decimal" value="${formatInputDisplay(item.qty)}" placeholder="0"
+                                onfocus="unformatInputOnFocus(this)"
+                                oninput="handleNumericInput(this); updateItemVal(${item.id}, 'qty', this.value)"
+                                onblur="formatInputOnBlur(this)"
                                 class="w-full px-2.5 py-2 rounded-lg border-2 border-stone-300 text-sm font-bold text-right" />
                         </div>
                         <div>
@@ -1474,12 +1479,18 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-stone-700 mb-0.5">Harga Satuan</label>
-                            <input type="number" step="any" value="${item.price || ''}" placeholder="0" oninput="updateItemVal(${item.id}, 'price', this.value)"
+                            <input type="text" inputmode="decimal" value="${formatInputDisplay(item.price)}" placeholder="0"
+                                onfocus="unformatInputOnFocus(this)"
+                                oninput="handleNumericInput(this); updateItemVal(${item.id}, 'price', this.value)"
+                                onblur="formatInputOnBlur(this)"
                                 class="w-full px-2.5 py-2 rounded-lg border-2 border-stone-300 text-sm font-bold text-right" />
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-stone-700 mb-0.5">Discount (Rp)</label>
-                            <input type="number" step="any" value="${item.discount || ''}" placeholder="0" oninput="updateItemVal(${item.id}, 'discount', this.value)"
+                            <input type="text" inputmode="decimal" value="${formatInputDisplay(item.discount)}" placeholder="0"
+                                onfocus="unformatInputOnFocus(this)"
+                                oninput="handleNumericInput(this); updateItemVal(${item.id}, 'discount', this.value)"
+                                onblur="formatInputOnBlur(this)"
                                 class="w-full px-2.5 py-2 rounded-lg border-2 border-stone-300 text-sm font-bold text-right" />
                         </div>
                     </div>
@@ -1568,7 +1579,7 @@
                 tbody.appendChild(tr);
             }
 
-            const extraDiscount = parseFloat(document.getElementById('inp-extra-discount').value) || 0;
+            const extraDiscount = parseIndoNumber(document.getElementById('inp-extra-discount').value) || 0;
             const totalDiscount = totalItemDiscount + extraDiscount;
             const totalSales = Math.max(0, subtotalGross - totalDiscount);
             const taxMode = document.getElementById('inp-tax-mode').value;
@@ -1939,23 +1950,38 @@
 
         function formatInputDisplay(num) {
             if (isNaN(num) || !isFinite(num) || num === 0) return '';
-            const parts = num.toString().split('.');
+            const fixedStr = Number(num.toFixed(6)).toString();
+            const parts = fixedStr.split('.');
             const intFormatted = parseInt(parts[0], 10).toLocaleString('id-ID');
             return parts.length > 1 ? `${intFormatted},${parts[1]}` : intFormatted;
         }
 
+        function unformatInputOnFocus(el) {
+            const val = parseIndoNumber(el.value);
+            if (!val) {
+                el.value = '';
+                return;
+            }
+            const fixedStr = Number(val.toFixed(6)).toString().replace('.', ',');
+            el.value = fixedStr;
+        }
+
         function handleNumericInput(el) {
-            const raw = el.value;
+            const raw = el.value || '';
+            // Biarkan user mengetik angka, titik (.), atau koma (,) dengan bebas tanpa lompat kursor
             let cleaned = raw.replace(/[^\d.,]/g, '');
-            const commaIdx = cleaned.indexOf(',');
-            if (commaIdx !== -1) {
-                const beforeComma = cleaned.slice(0, commaIdx).replace(/\./g, '');
-                const afterComma = cleaned.slice(commaIdx + 1).replace(/[.,]/g, '');
-                const intPart = beforeComma ? parseInt(beforeComma, 10).toLocaleString('id-ID') : '0';
-                el.value = `${intPart},${afterComma}`;
-            } else {
-                const digitsOnly = cleaned.replace(/\./g, '');
-                el.value = digitsOnly ? parseInt(digitsOnly, 10).toLocaleString('id-ID') : '';
+            // Jika user menekan titik sebagai pemisah desimal tunggal, ubah jadi koma agar konsisten
+            const dotCount = (cleaned.match(/\./g) || []).length;
+            const commaCount = (cleaned.match(/,/g) || []).length;
+            if (commaCount === 0 && dotCount === 1) {
+                const parts = cleaned.split('.');
+                // Jika bagian setelah titik bukan 3 digit ribuan atau berada di akhir ketikan (misal "662162." atau "662162.16"), jadikan koma desimal
+                if (parts[1].length !== 3 || raw.endsWith('.')) {
+                    cleaned = `${parts[0]},${parts[1]}`;
+                }
+            }
+            if (el.value !== cleaned) {
+                el.value = cleaned;
             }
         }
 
