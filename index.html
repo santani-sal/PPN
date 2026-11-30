@@ -652,7 +652,7 @@
     <div id="view-ppn" class="hidden min-h-screen flex flex-col bg-[#F6F4EF] text-stone-900">
         <!-- Header Navigasi -->
         <header class="bg-[#FAF8F5] border-b-2 border-stone-200 sticky top-0 z-30 no-print">
-            <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="w-full px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <button onclick="switchModule('menu')" class="px-4 py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-900 text-sm sm:text-base font-bold transition">
                         ← Menu Utama
@@ -684,7 +684,7 @@
         </header>
 
         <!-- Konten Utama Kalkulator PPN -->
-        <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <main class="flex-1 w-full px-3 sm:px-5 py-5 space-y-5">
 
             <!-- Kartu Kalkulator Cepat -->
             <section class="bg-white rounded-3xl border-2 border-stone-200 shadow-sm overflow-hidden">
@@ -896,6 +896,10 @@
                             <input type="file" id="pdf-upload-input" accept=".pdf,image/*" class="hidden" onchange="handlePdfUpload(event)" />
                         </label>
 
+                        <button onclick="addEmptyPPNRow()" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#1B5E3A] border-2 border-emerald-300 text-sm font-bold transition">
+                            + Tambah Baris
+                        </button>
+
                         <button onclick="toggleAllItemsMode()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-stone-100 text-stone-900 border-2 border-stone-300 text-sm font-bold transition">
                             Ubah Inc / Exc PPN
                         </button>
@@ -907,33 +911,34 @@
                 </div>
 
                 <div class="w-full overflow-x-auto">
-                    <table class="w-full text-left border-collapse table-auto">
+                    <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-stone-100 border-b-2 border-stone-200 text-xs font-extrabold uppercase tracking-wider text-stone-700">
-                                <th class="py-3.5 px-3 min-w-[200px]">Nama Pupuk / Barang</th>
-                                <th class="py-3.5 px-2.5 text-right">Qty</th>
-                                <th class="py-3.5 px-2.5 text-right">Isi/Dus-Sak</th>
-                                <th class="py-3.5 px-2.5 text-right">Harga PO</th>
-                                <th class="py-3.5 px-3 text-right text-amber-950 bg-amber-100/70">Satuan Sblm PPN</th>
-                                <th class="py-3.5 px-3 text-right text-purple-950 bg-purple-100/70">Per Dus/Sak Sblm PPN</th>
-                                <th class="py-3.5 px-2.5 text-center">Skema</th>
-                                <th class="py-3.5 px-2.5 text-right">DPP Murni</th>
-                                <th class="py-3.5 px-2.5 text-right text-blue-900">DPP Nilai Lain</th>
-                                <th class="py-3.5 px-2.5 text-right text-[#1B5E3A]">PPN (12%)</th>
-                                <th class="py-3.5 px-3 text-right">Total Tagihan</th>
-                                <th class="py-3.5 px-2.5 text-center no-print">Hapus</th>
+                            <tr class="bg-stone-100 border-b-2 border-stone-200 text-[11px] font-extrabold uppercase tracking-tight text-stone-700">
+                                <th class="py-3 px-2 min-w-[155px]">Nama Pupuk / Barang</th>
+                                <th class="py-3 px-1.5 text-right">Qty</th>
+                                <th class="py-3 px-1.5 text-right">Jml Dus / Zak</th>
+                                <th class="py-3 px-1.5 text-right">Isi/Kemasan</th>
+                                <th class="py-3 px-1.5 text-right">Harga PO</th>
+                                <th class="py-3 px-2 text-right text-amber-950 bg-amber-100/70">Satuan Sblm PPN</th>
+                                <th class="py-3 px-2 text-right text-purple-950 bg-purple-100/70">Dus/Sak Sblm PPN</th>
+                                <th class="py-3 px-1.5 text-center">Skema</th>
+                                <th class="py-3 px-1.5 text-right">DPP Murni</th>
+                                <th class="py-3 px-1.5 text-right text-blue-900">DPP 11/12</th>
+                                <th class="py-3 px-1.5 text-right text-[#1B5E3A]">PPN (12%)</th>
+                                <th class="py-3 px-2 text-right">Total Tagihan</th>
+                                <th class="py-3 px-1.5 text-center no-print">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody id="invoice-tbody" class="divide-y divide-stone-200 text-sm">
+                        <tbody id="invoice-tbody" class="divide-y divide-stone-200 text-[13px]">
                             <!-- Diisi otomatis oleh JavaScript -->
                         </tbody>
-                        <tfoot class="bg-stone-900 text-white font-bold text-sm">
+                        <tfoot class="bg-stone-900 text-white font-bold text-xs sm:text-[13px]">
                             <tr>
-                                <td colspan="7" class="py-4 px-3 text-right uppercase tracking-wider text-stone-300">Total Akumulasi Faktur</td>
-                                <td id="foot-dpp-murni" class="py-4 px-2.5 text-right font-extrabold whitespace-nowrap">Rp0,0000</td>
-                                <td id="foot-dpp-lain" class="py-4 px-2.5 text-right font-extrabold text-blue-300 whitespace-nowrap">Rp0,0000</td>
-                                <td id="foot-ppn" class="py-4 px-2.5 text-right font-extrabold text-emerald-400 whitespace-nowrap">Rp0,0000</td>
-                                <td id="foot-total" class="py-4 px-3 text-right font-extrabold text-white whitespace-nowrap">Rp0,00</td>
+                                <td colspan="8" class="py-3.5 px-2 text-right uppercase tracking-wider text-stone-300">Total Akumulasi Faktur</td>
+                                <td id="foot-dpp-murni" class="py-3.5 px-1.5 text-right font-extrabold whitespace-nowrap">Rp0,0000</td>
+                                <td id="foot-dpp-lain" class="py-3.5 px-1.5 text-right font-extrabold text-blue-300 whitespace-nowrap">Rp0,0000</td>
+                                <td id="foot-ppn" class="py-3.5 px-1.5 text-right font-extrabold text-emerald-400 whitespace-nowrap">Rp0,0000</td>
+                                <td id="foot-total" class="py-3.5 px-2 text-right font-extrabold text-white whitespace-nowrap">Rp0,00</td>
                                 <td class="no-print"></td>
                             </tr>
                         </tfoot>
@@ -1634,18 +1639,28 @@
         let currentPriceMode = 'gross';
         let decimalPlaces = 4;
         let ppnInvoiceItems = [];
+        let detectedPoNumber = '';
         let lastQuickUnitDppRaw = '0,0000';
 
         function parseIndoNumber(str) {
             if (typeof str === 'number') return isFinite(str) ? str : 0;
             if (!str) return 0;
-            let s = str.toString().trim().replace(/[^\d.,-]/g, '');
+            // Bersihkan akhiran rupiah tulisan tangan (,- atau .-) dan karakter non-angka
+            let s = str.toString().trim()
+                .replace(/[,.-]\s*[-–—]+\s*$/g, '')
+                .replace(/[^\d.,-]/g, '');
             if (!s) return 0;
 
             if (s.includes(',') && s.includes('.')) {
                 s = s.replace(/\./g, '').replace(',', '.');
             } else if (s.includes(',')) {
-                s = s.replace(',', '.');
+                const commaParts = s.split(',');
+                if (commaParts.length > 2) {
+                    const dec = commaParts.pop();
+                    s = commaParts.join('') + '.' + dec;
+                } else {
+                    s = s.replace(',', '.');
+                }
             } else if (s.includes('.')) {
                 const parts = s.split('.');
                 const isThousandPattern = parts.length > 2 || (parts.length === 2 && parts[1].length === 3 && parts[0].length >= 1);
@@ -1653,7 +1668,8 @@
                     s = s.replace(/\./g, '');
                 }
             }
-            return parseFloat(s) || 0;
+            const parsed = parseFloat(s);
+            return isFinite(parsed) ? parsed : 0;
         }
 
         function formatInputDisplay(num) {
@@ -1700,13 +1716,14 @@
             decimalPlaces = places;
             const btn4 = document.getElementById('btn-dec-4');
             const btn2 = document.getElementById('btn-dec-2');
-
-            if (places === 4) {
-                btn4.className = 'px-3 py-1.5 rounded-lg text-sm font-extrabold transition bg-white text-[#1B5E3A] shadow-sm';
-                btn2.className = 'px-3 py-1.5 rounded-lg text-sm font-bold transition text-stone-700 hover:text-stone-900';
-            } else {
-                btn2.className = 'px-3 py-1.5 rounded-lg text-sm font-extrabold transition bg-white text-[#1B5E3A] shadow-sm';
-                btn4.className = 'px-3 py-1.5 rounded-lg text-sm font-bold transition text-stone-700 hover:text-stone-900';
+            if (btn4 && btn2) {
+                if (places === 4) {
+                    btn4.className = 'px-3 py-1.5 rounded-lg text-sm font-extrabold transition bg-white text-[#1B5E3A] shadow-sm';
+                    btn2.className = 'px-3 py-1.5 rounded-lg text-sm font-bold transition text-stone-700 hover:text-stone-900';
+                } else {
+                    btn2.className = 'px-3 py-1.5 rounded-lg text-sm font-extrabold transition bg-white text-[#1B5E3A] shadow-sm';
+                    btn4.className = 'px-3 py-1.5 rounded-lg text-sm font-bold transition text-stone-700 hover:text-stone-900';
+                }
             }
             calculateQuick();
             renderInvoiceTable();
@@ -1739,30 +1756,37 @@
             const btnNet = document.getElementById('btn-mode-net');
             const badge = document.getElementById('mode-badge');
 
-            if (mode === 'gross') {
-                btnGross.className = 'px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold transition bg-white text-[#1B5E3A] shadow-sm';
-                btnNet.className = 'px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition text-stone-700 hover:text-stone-900';
-                badge.textContent = 'Mode: Harga Input Sudah Termasuk PPN';
-            } else {
-                btnNet.className = 'px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold transition bg-white text-[#1B5E3A] shadow-sm';
-                btnGross.className = 'px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition text-stone-700 hover:text-stone-900';
-                badge.textContent = 'Mode: Harga Input Belum Termasuk PPN';
+            if (btnGross && btnNet && badge) {
+                if (mode === 'gross') {
+                    btnGross.className = 'px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold transition bg-white text-[#1B5E3A] shadow-sm';
+                    btnNet.className = 'px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition text-stone-700 hover:text-stone-900';
+                    badge.textContent = 'Mode: Harga Input Sudah Termasuk PPN';
+                } else {
+                    btnNet.className = 'px-4 py-2.5 rounded-xl text-sm sm:text-base font-extrabold transition bg-white text-[#1B5E3A] shadow-sm';
+                    btnGross.className = 'px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition text-stone-700 hover:text-stone-900';
+                    badge.textContent = 'Mode: Harga Input Belum Termasuk PPN (Netto)';
+                }
             }
             calculateQuick();
         }
 
         function calculateQuick() {
-            const price = parseIndoNumber(document.getElementById('input-price').value);
-            const qty = parseIndoNumber(document.getElementById('input-qty').value);
-            const unit = document.getElementById('input-unit').value || 'Kg';
-            const packSize = parseIndoNumber(document.getElementById('input-pack-size').value) || 1;
-            const packType = document.getElementById('input-pack-type').value || 'Sak';
+            const priceEl = document.getElementById('input-price');
+            const qtyEl = document.getElementById('input-qty');
+            const unitEl = document.getElementById('input-unit');
+            const packSizeEl = document.getElementById('input-pack-size');
+            const packTypeEl = document.getElementById('input-pack-type');
+            if (!priceEl || !qtyEl) return;
+
+            const price = parseIndoNumber(priceEl.value);
+            const qty = parseIndoNumber(qtyEl.value);
+            const unit = (unitEl && unitEl.value) || 'Kg';
+            const packSize = (packSizeEl && parseIndoNumber(packSizeEl.value)) || 1;
+            const packType = (packTypeEl && packTypeEl.value) || 'Sak';
             const baseAmount = price * qty;
 
             const { dppMurni, dppNilaiLain, ppn, total } = computeTax(baseAmount, currentPriceMode);
-            const unitDpp = qty > 0
-                ? (dppMurni / qty)
-                : (price > 0 ? (currentPriceMode === 'gross' ? price / 1.11 : price) : 0);
+            const unitDpp = qty > 0 ? dppMurni / qty : (price > 0 ? (currentPriceMode === 'gross' ? price / 1.11 : price) : 0);
             const packDpp = unitDpp * packSize;
             const packGross = currentPriceMode === 'gross' ? (price * packSize) : (packDpp * 1.11);
 
@@ -1776,10 +1800,12 @@
             document.getElementById('res-total').textContent = formatRupiah(total, 2);
 
             const formulaEl = document.getElementById('formula-dpp-murni');
-            if (currentPriceMode === 'gross') {
-                formulaEl.textContent = `${formatRupiah(baseAmount, 2)} ÷ 1,11`;
-            } else {
-                formulaEl.textContent = `${formatInputDisplay(qty)} ${unit} × ${formatRupiah(price)}`;
+            if (formulaEl) {
+                if (currentPriceMode === 'gross') {
+                    formulaEl.textContent = `${formatRupiah(baseAmount, 2)} ÷ 1,11`;
+                } else {
+                    formulaEl.textContent = `${formatInputDisplay(qty)} ${unit} × ${formatRupiah(price)} (Harga Netto)`;
+                }
             }
 
             const dppPct = total > 0 ? (dppMurni / total) * 100 : 0;
@@ -1791,7 +1817,7 @@
         }
 
         function copyUnitDppQuick() {
-            copyToClipboard(lastQuickUnitDppRaw, `Harga satuan bersih disalin: ${lastQuickUnitDppRaw}`);
+            copyToClipboard(lastQuickUnitDppRaw, `Angka satuan disalin: ${lastQuickUnitDppRaw}`);
         }
 
         function addQuickToInvoice() {
@@ -1803,15 +1829,18 @@
             const packType = document.getElementById('input-pack-type').value || 'Sak';
 
             if (price <= 0 || qty <= 0) {
-                showToast('Isi Harga Satuan dan Jumlah lebih dari 0 terlebih dahulu');
+                showToast('Masukkan harga satuan dan jumlah terlebih dahulu');
                 return;
             }
 
+            const packCount = packSize > 0 ? Math.round((qty / packSize) * 100) / 100 : 1;
+
             ppnInvoiceItems.push({
-                id: Date.now(),
+                id: Date.now() + Math.floor(Math.random() * 1000),
                 name,
                 qty,
                 unit,
+                packCount,
                 packSize,
                 packType,
                 unitPrice: price,
@@ -1820,15 +1849,30 @@
             });
 
             renderInvoiceTable();
-            showToast('Barang ditambahkan ke tabel di bawah');
+            showToast('Barang ditambahkan ke tabel daftar di bawah');
         }
-
+// ... existing code ... -->
         function updatePPNItemField(id, field, rawValue) {
-            const val = parseIndoNumber(rawValue);
             ppnInvoiceItems = ppnInvoiceItems.map(item => {
                 if (item.id === id) {
+                    if (field === 'name' || field === 'unit' || field === 'packType') {
+                        return { ...item, [field]: String(rawValue) };
+                    }
+                    const val = parseIndoNumber(rawValue);
                     const updated = { ...item, [field]: val };
-                    if (field === 'qty' || field === 'unitPrice') {
+                    if (field === 'packCount') {
+                        const size = updated.packSize > 0 ? updated.packSize : 1;
+                        updated.qty = Math.round((val * size) * 100) / 100;
+                        updated.customTotal = updated.qty * updated.unitPrice;
+                    } else if (field === 'packSize') {
+                        if (updated.packCount > 0) {
+                            updated.qty = Math.round((updated.packCount * val) * 100) / 100;
+                            updated.customTotal = updated.qty * updated.unitPrice;
+                        }
+                    } else if (field === 'qty' || field === 'unitPrice') {
+                        if (field === 'qty' && updated.packSize > 0) {
+                            updated.packCount = Math.round((val / updated.packSize) * 100) / 100;
+                        }
                         updated.customTotal = updated.qty * updated.unitPrice;
                     }
                     return updated;
@@ -1838,19 +1882,21 @@
             renderInvoiceTable();
         }
 
-        function fixItemQty(id, correctedQty, inferredUnit) {
-            ppnInvoiceItems = ppnInvoiceItems.map(item => {
-                if (item.id === id) {
-                    return {
-                        ...item,
-                        qty: correctedQty,
-                        unit: inferredUnit || item.unit
-                    };
-                }
-                return item;
+        function addEmptyPPNRow() {
+            ppnInvoiceItems.push({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                name: 'Pupuk Non-Subsidi',
+                qty: 50,
+                unit: 'Kg',
+                packCount: 1,
+                packSize: 50,
+                packType: 'Zak',
+                unitPrice: 0,
+                customTotal: 0,
+                mode: currentPriceMode
             });
             renderInvoiceTable();
-            showToast(`Qty dikoreksi menjadi ${correctedQty.toLocaleString('id-ID')} ${inferredUnit || ''}`);
+            showToast('Baris baru ditambahkan');
         }
 
         function toggleAllItemsMode() {
@@ -1858,7 +1904,7 @@
             const nextMode = ppnInvoiceItems[0].mode === 'gross' ? 'net' : 'gross';
             ppnInvoiceItems = ppnInvoiceItems.map(item => ({ ...item, mode: nextMode }));
             renderInvoiceTable();
-            showToast(`Semua barang diubah ke: ${nextMode === 'gross' ? 'Harga Termasuk PPN' : 'Harga Sebelum PPN'}`);
+            showToast(`Semua barang diubah ke: ${nextMode === 'gross' ? 'Harga Termasuk PPN' : 'Harga Belum Termasuk PPN'}`);
         }
 
         function removeInvoiceItem(id) {
@@ -1869,10 +1915,29 @@
 
         function resetInvoiceItems() {
             ppnInvoiceItems = [];
+            detectedPoNumber = '';
             const badge = document.getElementById('po-doc-badge');
             if (badge) badge.classList.add('hidden');
             renderInvoiceTable();
             showToast('Tabel daftar barang dikosongkan');
+        }
+
+        function fixItemQty(id, correctedQty, inferredUnit) {
+            ppnInvoiceItems = ppnInvoiceItems.map(item => {
+                if (item.id === id) {
+                    const updatedUnit = inferredUnit || item.unit;
+                    const updatedPackCount = item.packSize > 0 ? Math.round((correctedQty / item.packSize) * 100) / 100 : item.packCount;
+                    return {
+                        ...item,
+                        qty: correctedQty,
+                        unit: updatedUnit,
+                        packCount: updatedPackCount
+                    };
+                }
+                return item;
+            });
+            renderInvoiceTable();
+            showToast(`Qty disesuaikan menjadi ${correctedQty.toLocaleString('id-ID')} ${inferredUnit || ''}`);
         }
 
         function renderInvoiceTable() {
@@ -1888,7 +1953,7 @@
             if (ppnInvoiceItems.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="12" class="py-10 px-4 text-center text-stone-500 text-base">
+                        <td colspan="13" class="py-10 px-4 text-center text-stone-500 text-base">
                             Tabel daftar barang masih kosong. Masukkan barang dari kalkulator di atas atau klik <strong>"Upload PDF / Foto PO"</strong>.
                         </td>
                     </tr>
@@ -1901,7 +1966,10 @@
                     const suggestedQty = item.unitPrice > 0 ? Math.round((item.customTotal / item.unitPrice) * 100) / 100 : item.qty;
                     const inferredUnit = /btl/i.test(item.name) ? 'Btl' : (/pcs/i.test(item.name) ? 'Pcs' : item.unit);
                     const packSize = item.packSize && item.packSize > 0 ? item.packSize : 1;
-                    const packType = item.packType || 'Sak';
+                    const packType = item.packType || 'Zak';
+                    const packCount = item.packCount !== undefined && item.packCount !== null
+                        ? item.packCount
+                        : (packSize > 0 ? Math.round((item.qty / packSize) * 100) / 100 : 1);
 
                     const res = computeTax(base, item.mode);
                     const unitDpp = item.unitPrice > 0
@@ -1920,68 +1988,84 @@
                     const tr = document.createElement('tr');
                     tr.className = hasQtyMismatch ? 'bg-rose-50/50 hover:bg-rose-50 transition' : 'hover:bg-stone-50 transition';
                     tr.innerHTML = `
-                        <td class="py-3 px-3 font-bold text-stone-900 max-w-[230px] whitespace-normal leading-snug">
-                            <div>${escapeHtml(item.name)}</div>
+                        <td class="py-2.5 px-2 font-bold text-stone-900 min-w-[155px] max-w-[205px] whitespace-normal leading-snug">
+                            <input type="text" value="${escapeHtml(item.name)}"
+                                onchange="updatePPNItemField(${item.id}, 'name', this.value)"
+                                class="w-full px-1.5 py-1 rounded-lg border border-transparent hover:border-stone-300 focus:border-[#1B5E3A] bg-transparent focus:bg-white font-bold text-stone-900 text-[13px] outline-none transition" />
                             ${hasQtyMismatch ? `
-                                <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-rose-800 font-bold no-print">
+                                <div class="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-rose-800 font-bold no-print">
                                     <span>⚠️ Qty PO ≠ Total!</span>
-                                    <button onclick="fixItemQty(${item.id}, ${suggestedQty}, '${inferredUnit}')" class="px-2 py-0.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-bold transition">
+                                    <button onclick="fixItemQty(${item.id}, ${suggestedQty}, '${inferredUnit}')" class="px-1.5 py-0.5 rounded bg-rose-700 hover:bg-rose-800 text-white font-bold transition">
                                         Jadi ${suggestedQty.toLocaleString('id-ID')} ${inferredUnit}
                                     </button>
                                 </div>
                             ` : ''}
                         </td>
-                        <td class="py-3 px-2.5 text-right text-stone-800 whitespace-nowrap">
+                        <td class="py-2.5 px-1.5 text-right text-stone-800 whitespace-nowrap">
                             <div class="inline-flex items-center justify-end gap-1">
                                 <input type="text" inputmode="decimal" value="${formatInputDisplay(item.qty)}"
                                     oninput="handleNumericInput(this)"
                                     onchange="updatePPNItemField(${item.id}, 'qty', this.value)"
-                                    class="w-20 px-2 py-1.5 text-right rounded-lg border-2 ${hasQtyMismatch ? 'border-rose-400 bg-white text-rose-800 font-extrabold' : 'border-stone-300 bg-white text-stone-900 font-bold'} text-sm focus:border-[#1B5E3A] outline-none" />
-                                <span class="text-xs font-bold text-stone-600">${escapeHtml(item.unit)}</span>
+                                    class="w-16 px-1.5 py-1 text-right rounded-lg border-2 ${hasQtyMismatch ? 'border-rose-400 bg-white text-rose-800 font-extrabold' : 'border-stone-300 bg-white text-stone-900 font-bold'} text-[13px] focus:border-[#1B5E3A] outline-none" />
+                                <span class="text-[11px] font-bold text-stone-600">${escapeHtml(item.unit)}</span>
                             </div>
                         </td>
-                        <td class="py-3 px-2.5 text-right text-stone-800 whitespace-nowrap">
+                        <td class="py-2.5 px-1.5 text-right text-stone-800 whitespace-nowrap bg-stone-50/80">
+                            <div class="inline-flex items-center justify-end gap-1">
+                                <input type="text" inputmode="decimal" value="${formatInputDisplay(packCount)}"
+                                    oninput="handleNumericInput(this)"
+                                    onchange="updatePPNItemField(${item.id}, 'packCount', this.value)"
+                                    class="w-14 px-1.5 py-1 text-right rounded-lg border-2 border-stone-300 bg-white text-stone-900 font-extrabold text-[13px] focus:border-[#1B5E3A] outline-none" />
+                                <select onchange="updatePPNItemField(${item.id}, 'packType', this.value)"
+                                    class="px-1 py-1 rounded-lg border border-stone-300 bg-white text-[11px] font-extrabold text-stone-800 outline-none">
+                                    <option value="Zak" ${/zak/i.test(packType) ? 'selected' : ''}>Zak</option>
+                                    <option value="Dus" ${/dus/i.test(packType) ? 'selected' : ''}>Dus</option>
+                                    <option value="Sak" ${/sak/i.test(packType) ? 'selected' : ''}>Sak</option>
+                                </select>
+                            </div>
+                        </td>
+                        <td class="py-2.5 px-1.5 text-right text-stone-800 whitespace-nowrap">
                             <div class="inline-flex items-center justify-end gap-1">
                                 <input type="text" inputmode="decimal" value="${formatInputDisplay(packSize)}"
                                     oninput="handleNumericInput(this)"
                                     onchange="updatePPNItemField(${item.id}, 'packSize', this.value)"
-                                    class="w-14 px-2 py-1.5 text-right rounded-lg border-2 border-stone-300 bg-white text-stone-900 font-bold text-sm focus:border-purple-600 outline-none" />
-                                <span class="text-xs font-bold text-stone-600">/${escapeHtml(packType)}</span>
+                                    class="w-12 px-1.5 py-1 text-right rounded-lg border-2 border-stone-300 bg-white text-stone-900 font-bold text-[13px] focus:border-purple-600 outline-none" />
+                                <span class="text-[11px] font-bold text-stone-600">/${escapeHtml(packType)}</span>
                             </div>
                         </td>
-                        <td class="py-3 px-2.5 text-right text-stone-800 whitespace-nowrap">
+                        <td class="py-2.5 px-1.5 text-right text-stone-800 whitespace-nowrap">
                             <input type="text" inputmode="decimal" value="${formatInputDisplay(item.unitPrice)}"
                                 oninput="handleNumericInput(this)"
                                 onchange="updatePPNItemField(${item.id}, 'unitPrice', this.value)"
-                                class="w-28 px-2 py-1.5 text-right rounded-lg border-2 border-stone-300 bg-white text-stone-900 font-bold text-sm focus:border-[#1B5E3A] outline-none" />
+                                class="w-24 px-1.5 py-1 text-right rounded-lg border-2 border-stone-300 bg-white text-stone-900 font-bold text-[13px] focus:border-[#1B5E3A] outline-none" />
                         </td>
-                        <td class="py-3 px-3 text-right font-extrabold text-amber-950 bg-amber-50/70 whitespace-nowrap">
-                            <div class="inline-flex items-center justify-end gap-1.5">
+                        <td class="py-2.5 px-2 text-right font-extrabold text-amber-950 bg-amber-50/70 whitespace-nowrap">
+                            <div class="inline-flex items-center justify-end gap-1">
                                 <span>${formatRupiah(unitDpp)}</span>
-                                <button onclick="copyRawNumber('${unitDppRaw}')" class="no-print px-2 py-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs font-extrabold transition">
+                                <button onclick="copyRawNumber('${unitDppRaw}')" class="no-print px-1.5 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 text-[11px] font-extrabold transition">
                                     Salin
                                 </button>
                             </div>
                         </td>
-                        <td class="py-3 px-3 text-right font-extrabold text-purple-950 bg-purple-50/70 whitespace-nowrap">
-                            <div class="inline-flex items-center justify-end gap-1.5">
+                        <td class="py-2.5 px-2 text-right font-extrabold text-purple-950 bg-purple-50/70 whitespace-nowrap">
+                            <div class="inline-flex items-center justify-end gap-1">
                                 <span>${formatRupiah(packDpp)}</span>
-                                <button onclick="copyRawNumber('${packDppRaw}')" class="no-print px-2 py-1 rounded-lg bg-purple-200 hover:bg-purple-300 text-purple-950 text-xs font-extrabold transition">
+                                <button onclick="copyRawNumber('${packDppRaw}')" class="no-print px-1.5 py-0.5 rounded bg-purple-200 hover:bg-purple-300 text-purple-950 text-[11px] font-extrabold transition">
                                     Salin
                                 </button>
                             </div>
                         </td>
-                        <td class="py-3 px-2.5 text-center whitespace-nowrap">
-                            <span class="px-2 py-1 rounded-lg text-xs font-extrabold ${item.mode === 'gross' ? 'bg-amber-100 text-amber-900' : 'bg-stone-200 text-stone-800'}">
+                        <td class="py-2.5 px-1.5 text-center whitespace-nowrap">
+                            <span class="px-1.5 py-0.5 rounded text-[11px] font-extrabold ${item.mode === 'gross' ? 'bg-amber-100 text-amber-900' : 'bg-stone-200 text-stone-800'}">
                                 ${item.mode === 'gross' ? 'Inc' : 'Exc'}
                             </span>
                         </td>
-                        <td class="py-3 px-2.5 text-right font-bold text-stone-900 whitespace-nowrap">${formatRupiah(res.dppMurni)}</td>
-                        <td class="py-3 px-2.5 text-right font-bold text-blue-900 whitespace-nowrap">${formatRupiah(res.dppNilaiLain)}</td>
-                        <td class="py-3 px-2.5 text-right font-bold text-[#1B5E3A] whitespace-nowrap">${formatRupiah(res.ppn)}</td>
-                        <td class="py-3 px-3 text-right font-extrabold text-stone-900 whitespace-nowrap">${formatRupiah(res.total, 2)}</td>
-                        <td class="py-3 px-2.5 text-center no-print">
-                            <button onclick="removeInvoiceItem(${item.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold transition">
+                        <td class="py-2.5 px-1.5 text-right font-bold text-stone-900 whitespace-nowrap">${formatRupiah(res.dppMurni)}</td>
+                        <td class="py-2.5 px-1.5 text-right font-bold text-blue-900 whitespace-nowrap">${formatRupiah(res.dppNilaiLain)}</td>
+                        <td class="py-2.5 px-1.5 text-right font-bold text-[#1B5E3A] whitespace-nowrap">${formatRupiah(res.ppn)}</td>
+                        <td class="py-2.5 px-2 text-right font-extrabold text-stone-900 whitespace-nowrap">${formatRupiah(res.total, 2)}</td>
+                        <td class="py-2.5 px-1.5 text-center no-print">
+                            <button onclick="removeInvoiceItem(${item.id})" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-extrabold transition">
                                 Hapus
                             </button>
                         </td>
@@ -1994,68 +2078,32 @@
             const footDppLain = document.getElementById('foot-dpp-lain');
             const footPpn = document.getElementById('foot-ppn');
             const footTotal = document.getElementById('foot-total');
+
             if (footDppMurni) footDppMurni.textContent = formatRupiah(sumDppMurni);
             if (footDppLain) footDppLain.textContent = formatRupiah(sumDppLain);
             if (footPpn) footPpn.textContent = formatRupiah(sumPpn);
             if (footTotal) footTotal.textContent = formatRupiah(sumTotal, 2);
         }
 
-        function transferToProformaInvoice() {
-            if (!ppnInvoiceItems || ppnInvoiceItems.length === 0) {
-                showToast('Belum ada barang di tabel untuk dikirim ke Proforma Invoice');
-                return;
-            }
-
-            piItems = ppnInvoiceItems.map(item => {
-                const calcFromQty = item.qty * item.unitPrice;
-                const base = item.customTotal !== null && item.customTotal > 0 ? item.customTotal : calcFromQty;
-                const res = computeTax(base, item.mode);
-                const unitDpp = item.qty > 0 ? (res.dppMurni / item.qty) : 0;
-                return {
-                    name: item.name,
-                    qty: item.qty,
-                    unit: item.unit || 'Kg',
-                    price: Math.round(unitDpp * 100) / 100,
-                    disc: ''
-                };
-            });
-
-            document.getElementById('sel-ppn-mode').value = '11_pmk';
-            renderItemInputs();
-            updatePreview();
-            switchModule('pi');
-            showToast(`${piItems.length} barang berhasil dipindahkan ke Proforma Invoice!`);
-        }
-
-        /* Upload PDF & Foto PO (OCR) */
         async function handlePdfUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
 
-            const isImage = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|bmp)$/i.test(file.name);
-            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-
-            if (!isImage && !isPdf) {
-                showToast('Format file harus PDF atau Foto (JPG/PNG)');
-                event.target.value = '';
-                return;
-            }
-
-            showToast(isImage ? 'Membaca teks dari foto PO...' : 'Membaca dokumen PDF PO...');
-
+            showToast(`Membaca dokumen ${file.name}...`);
             try {
                 let fullText = '';
+                const isImage = file.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|bmp)$/i.test(file.name);
 
                 if (isImage) {
                     if (!window.Tesseract) {
-                        showToast('Pembaca gambar belum siap, periksa koneksi internet');
+                        showToast('Modul pembaca foto belum siap, coba muat ulang halaman.');
                         return;
                     }
                     const ocrResult = await Tesseract.recognize(file, 'ind+eng');
-                    fullText = ocrResult?.data?.text || '';
+                    fullText = (ocrResult && ocrResult.data && ocrResult.data.text) || '';
                 } else {
                     if (!window.pdfjsLib) {
-                        showToast('Pembaca PDF belum siap, coba muat ulang halaman');
+                        showToast('Modul pembaca PDF belum siap, coba muat ulang halaman.');
                         return;
                     }
                     const arrayBuffer = await file.arrayBuffer();
@@ -2066,7 +2114,7 @@
                         const content = await page.getTextContent();
                         const linesMap = {};
                         content.items.forEach(item => {
-                            const y = Math.round(item.transform[5] / 5) * 5;
+                            const y = Math.round(item.transform[5] / 6) * 6;
                             if (!linesMap[y]) linesMap[y] = [];
                             linesMap[y].push({ x: item.transform[4], str: item.str });
                         });
@@ -2079,147 +2127,159 @@
                                 .join(' ');
                             fullText += lineStr + '\n';
                         });
-                    }
 
-                    // Jika PDF berupa scan gambar tanpa lapisan teks, jalankan OCR otomatis
-                    if (fullText.trim().length < 25 && window.Tesseract) {
-                        showToast('PDF hasil scan terdeteksi, menjalankan pembacaan gambar...');
-                        for (let pageNum = 1; pageNum <= Math.min(pdf.numPages, 3); pageNum++) {
-                            const page = await pdf.getPage(pageNum);
+                        // Fallback OCR otomatis jika halaman PDF adalah hasil scan gambar
+                        if (fullText.trim().length < 25 && window.Tesseract) {
                             const viewport = page.getViewport({ scale: 2.0 });
                             const canvas = document.createElement('canvas');
                             canvas.width = viewport.width;
                             canvas.height = viewport.height;
                             const ctx = canvas.getContext('2d');
                             await page.render({ canvasContext: ctx, viewport }).promise;
-                            const ocrRes = await Tesseract.recognize(canvas, 'ind+eng');
-                            fullText += '\n' + (ocrRes?.data?.text || '');
+                            const ocrPage = await Tesseract.recognize(canvas, 'ind+eng');
+                            fullText += '\n' + ((ocrPage && ocrPage.data && ocrPage.data.text) || '');
                         }
                     }
                 }
+
+                // Deteksi Nomor PO otomatis jika tercantum di dokumen
+                const poNumMatch = fullText.match(/Nomor\s*PO\s*[:\-]?\s*([A-Z0-9\/.\-]+)/i);
+                detectedPoNumber = poNumMatch ? poNumMatch[1].trim() : '';
 
                 const parsedItems = extractItemsFromPoText(fullText);
                 if (parsedItems.length > 0) {
                     ppnInvoiceItems = parsedItems;
                     const badge = document.getElementById('po-doc-badge');
-                    badge.textContent = `File: ${file.name} (${parsedItems.length} Barang)`;
-                    badge.classList.remove('hidden');
+                    if (badge) {
+                        badge.textContent = `${file.name} (${parsedItems.length} Barang${detectedPoNumber ? ' • PO: ' + detectedPoNumber : ''})`;
+                        badge.classList.remove('hidden');
+                    }
                     renderInvoiceTable();
                     showToast(`Berhasil membaca ${parsedItems.length} barang dari ${file.name}!`);
                 } else {
-                    showToast('Tabel PO belum terbaca otomatis. Pastikan foto jelas atau ketik barang secara manual.');
+                    showToast('Tabel barang belum terbaca otomatis. Pastikan foto/PDF jelas atau tambahkan baris manual.');
                 }
             } catch (err) {
                 console.error(err);
-                showToast('Gagal memproses file PO. Coba unggah foto yang lebih jelas.');
+                showToast('Gagal memproses file. Pastikan file PDF/foto tidak rusak.');
             } finally {
                 event.target.value = '';
             }
         }
 
         function extractItemsFromPoText(text) {
-            const lines = text.split('\n').map(l => l.replace(/[|_]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
-            const results = [];
+            const rawLines = text.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+            const mergedLines = [];
 
-            lines.forEach((line, idx) => {
-                // Lewati baris header atau footer total
-                if (/^(no\.?|nama\s*barang|jumlah|total|sub\s*total|ppn|note|catatan)/i.test(line)) return;
-
-                // Cek apakah baris diawali nomor urut 1..99
-                const numMatch = line.match(/^(\d{1,2})[.)]?\s+(.+)$/);
-                if (!numMatch) return;
-
-                const restOfLine = numMatch[2].trim();
-
-                // Cari semua nominal uang Rp di bagian kanan baris (Harga Satuan & Total)
-                const rpMatches = [...restOfLine.matchAll(/Rp\.?\s*([\d.,]+)/gi)];
-                let unitPrice = 0;
-                let totalVal = 0;
-                let beforePricePart = restOfLine;
-
-                if (rpMatches.length >= 2) {
-                    unitPrice = parseIndoNumber(rpMatches[rpMatches.length - 2][1]);
-                    totalVal = parseIndoNumber(rpMatches[rpMatches.length - 1][1]);
-                    beforePricePart = restOfLine.slice(0, rpMatches[rpMatches.length - 2].index).trim();
-                } else {
-                    // Cadangan jika OCR tidak membaca huruf "Rp"
-                    const numTokens = [...restOfLine.matchAll(/(?:^|\s)([\d]{1,3}(?:\.[\d]{3})+(?:,[\d]+)?|[\d]{4,}(?:,[\d]+)?)(?=\s|$)/g)];
-                    if (numTokens.length >= 2) {
-                        unitPrice = parseIndoNumber(numTokens[numTokens.length - 2][1]);
-                        totalVal = parseIndoNumber(numTokens[numTokens.length - 1][1]);
-                        beforePricePart = restOfLine.slice(0, numTokens[numTokens.length - 2].index).trim();
-                    }
+            // Gabungkan baris lanjutan jika satu baris tabel terpecah menjadi dua baris di PDF/OCR
+            for (let i = 0; i < rawLines.length; i++) {
+                const line = rawLines[i];
+                if (/^(no\.?|nama barang|jumlah|harga|total|note\s*:|demikian|dibuat oleh|mengetahui|kepala cabang)/i.test(line)) {
+                    continue;
                 }
+                if (/^\d{1,2}\s+/.test(line)) {
+                    mergedLines.push(line);
+                } else if (mergedLines.length > 0 && !/jumlah\s+[\d.,]+/i.test(line)) {
+                    mergedLines[mergedLines.length - 1] += ' ' + line;
+                }
+            }
+
+            const results = [];
+            mergedLines.forEach((line, idx) => {
+                // Normalisasi karakter OCR buram & spasi yang menempel
+                let clean = line
+                    .replace(/\|/g, ' ')
+                    .replace(/(\d)[Oo](?=\d|[.,]\d{3})/g, '$10')
+                    .replace(/([A-Za-z0-9])@/g, '$1 @ ')
+                    .replace(/@([A-Za-z0-9])/g, ' @ $1')
+                    .replace(/(\d+)\s*[×xX*]\s*(\d+)/g, '$1 x $2')
+                    .replace(/(\d+)(kg|ltr|ml|btl|pcs|bks|zak|dus|sak)\b/gi, '$1 $2')
+                    .replace(/Rp\.?\s*/gi, ' Rp ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                // Hapus nomor urut di awal baris (1..99)
+                clean = clean.replace(/^\d{1,2}[.)]?\s+/, '');
+
+                // Ekstrak semua nominal uang di bagian kanan baris (Harga Satuan & Total)
+                const moneyMatches = [...clean.matchAll(/(?:Rp\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)\s*(?:[,-]-)?/g)];
+                if (moneyMatches.length < 2) return;
+
+                const lastMoney = moneyMatches[moneyMatches.length - 1];
+                const prevMoney = moneyMatches[moneyMatches.length - 2];
+                const totalVal = parseIndoNumber(lastMoney[1]);
+                const unitPrice = parseIndoNumber(prevMoney[1]);
 
                 if (unitPrice <= 0 && totalVal <= 0) return;
 
-                // Ekstrak Nama Barang, Kemasan (Zak/Dus), dan Qty/Unit dari bagian kiri sebelum kolom Harga
-                let name = beforePricePart;
-                let qty = 0;
-                let unit = 'Kg';
-                let packCount = 0;
-                let packType = /dus/i.test(beforePricePart) ? 'Dus' : 'Zak';
+                // Potong bagian kiri sebelum kolom harga untuk mendapatkan Nama Barang & Kolom Jumlah/Kemasan
+                const leftPart = clean.slice(0, prevMoney.index).trim();
 
-                // Pola 1: Ada format "300 Zak / 15.000 Kg" atau "7 Dus / 70 Ltr" atau "25 Dus / 150 Kg"
-                const dualQtyMatch = beforePricePart.match(/^(.*?)\s+(?:(\d+(?:[.,]\d+)?)\s*(Zak|Dus|Sak)\s*\/?\s*(\d+(?:[.,]\d+)?)\s*(Kg|Ltr|Liter|Btl|Pcs|Zak|Dus|Sak)|(\d+(?:[.,]\d+)?)\s*(Kg|Ltr|Liter|Btl|Pcs)\s+(\d+(?:[.,]\d+)?)\s*(Zak|Dus|Sak)\s*\/?)$/i);
-
-                if (dualQtyMatch) {
-                    name = dualQtyMatch[1].trim();
-                    if (dualQtyMatch[2]) {
-                        packCount = parseIndoNumber(dualQtyMatch[2]);
-                        packType = dualQtyMatch[3];
-                        qty = parseIndoNumber(dualQtyMatch[4]);
-                        unit = dualQtyMatch[5];
-                    } else {
-                        qty = parseIndoNumber(dualQtyMatch[6]);
-                        unit = dualQtyMatch[7];
-                        packCount = parseIndoNumber(dualQtyMatch[8]);
-                        packType = dualQtyMatch[9];
-                    }
-                } else {
-                    // Pola 2: Satuan tunggal di ujung sebelum Harga, misal "TSP 46 @ 50 kg 15.000 Kg"
-                    const singleQtyMatch = beforePricePart.match(/^(.*?)\s+([\d.,]+)\s*(Kg|Ltr|Liter|Zak|Dus|Sak|Btl|Pcs|Ton)$/i);
-                    if (singleQtyMatch) {
-                        name = singleQtyMatch[1].trim();
-                        qty = parseIndoNumber(singleQtyMatch[2]);
-                        unit = singleQtyMatch[3];
-                    }
-                }
-
-                // Deteksi isi kemasan per Dus/Zak dari teks nama barang (misal "@ 50 kg" atau "x 100 btl")
+                // Deteksi ukuran isi per kemasan dari nama barang (misal "@ 50 kg" atau "x 40 btl")
                 let packSize = 1;
-                const multMatch = name.match(/x\s*(\d+)\s*(btl|pcs|bks)/i);
-                const kgMatch = name.match(/@\s*(\d+)\s*kg/i);
+                let packType = 'Zak';
+                const multMatch = leftPart.match(/x\s*(\d+)\s*(?:[a-z]\s*)?(btl|bt\]|pcs|bks)/i);
+                const weightMatch = leftPart.match(/@\s*(\d+)\s*(kg|ltr|l)\b/i);
+
                 if (multMatch) {
                     packSize = parseInt(multMatch[1], 10) || 1;
                     packType = 'Dus';
-                } else if (kgMatch) {
-                    packSize = parseInt(kgMatch[1], 10) || 1;
+                } else if (weightMatch) {
+                    packSize = parseInt(weightMatch[1], 10) || 1;
                     packType = 'Zak';
                 }
 
-                // Jika Total PO dibagi Harga Satuan adalah jumlah Btl/Pcs (seperti Amino Foliar 700 Btl atau Sprayer 500 Pcs),
-                // otomatis sesuaikan Qty & Unit agar perhitungan DPP satuan langsung tepat!
-                if (unitPrice > 0 && totalVal > 0 && Math.abs((qty * unitPrice) - totalVal) > 5) {
-                    const exactQty = Math.round((totalVal / unitPrice) * 100) / 100;
-                    if (exactQty > 0) {
-                        qty = exactQty;
-                        if (/btl/i.test(name)) unit = 'Btl';
-                        else if (/pcs/i.test(name)) unit = 'Pcs';
+                // Pisahkan nama barang (hingga akhir spesifikasi kemasan) dari kolom jumlah/kemasan di sebelah kanannya
+                let name = leftPart;
+                let qtyPart = '';
+
+                const specEndRegex = /(?:x\s*\d+\s*(?:[a-z]\s*)?(?:btl|bt\]|pcs|bks)|@\s*\d+\s*(?:kg|ltr|l))\b/i;
+                const specMatch = leftPart.match(specEndRegex);
+                if (specMatch) {
+                    const splitIdx = specMatch.index + specMatch[0].length;
+                    name = leftPart.slice(0, splitIdx).replace(/bt\]/gi, 'btl').replace(/\s+l\s+btl/gi, ' btl').trim();
+                    qtyPart = leftPart.slice(splitIdx).trim();
+                } else {
+                    const unitPos = leftPart.search(/\b(\d[\d.,]*)\s*(Zak|Dus|Sak|Kg|Ltr)\b/i);
+                    if (unitPos > 2) {
+                        name = leftPart.slice(0, unitPos).trim();
+                        qtyPart = leftPart.slice(unitPos).trim();
                     }
                 }
 
-                // Tambahkan info jumlah Zak/Dus ke nama barang jika terbaca
-                if (packCount > 0 && !new RegExp(`\\(${packCount}\\s*${packType}\\)`, 'i').test(name)) {
-                    name = `${name} (${formatInputDisplay(packCount)} ${packType})`;
+                // Ambil jumlah Dus / Zak dari qtyPart (bukan dari spesifikasi kemasan @ / x)
+                let packCount = 0;
+                const packCountMatch = qtyPart.match(/(\d+(?:[.,]\d+)?)\s*(Zak|Dus|Sak)\b/i);
+                if (packCountMatch) {
+                    packCount = parseIndoNumber(packCountMatch[1]);
+                    packType = /dus/i.test(packCountMatch[2]) ? 'Dus' : (/sak/i.test(packCountMatch[2]) ? 'Sak' : 'Zak');
                 }
 
-                if (qty > 0) {
+                // Hitung Qty aktual yang sesuai dengan Total ÷ Harga Satuan
+                let qty = 0;
+                if (unitPrice > 0 && totalVal > 0) {
+                    qty = Math.round((totalVal / unitPrice) * 100) / 100;
+                } else {
+                    const rawQtyMatch = qtyPart.match(/(\d+(?:\.\d{3})*(?:,\d+)?)\s*(Kg|Ltr)\b/i);
+                    if (rawQtyMatch) qty = parseIndoNumber(rawQtyMatch[1]);
+                }
+
+                if (packCount <= 0 && packSize > 0 && qty > 0) {
+                    packCount = Math.round((qty / packSize) * 100) / 100;
+                }
+
+                let unit = 'Kg';
+                if (/btl|bt\]/i.test(name)) unit = 'Btl';
+                else if (/pcs/i.test(name)) unit = 'Pcs';
+                else if (/\bLtr\b/i.test(qtyPart)) unit = 'Ltr';
+
+                if (qty > 0 && name.length >= 2) {
                     results.push({
                         id: Date.now() + idx,
                         name,
                         qty,
                         unit,
+                        packCount,
                         packSize,
                         packType,
                         unitPrice: unitPrice > 0 ? unitPrice : (totalVal / qty),
@@ -2231,22 +2291,55 @@
             return results;
         }
 
+        function transferToProformaInvoice() {
+            if (ppnInvoiceItems.length === 0) {
+                showToast('Daftar barang masih kosong, belum ada yang dikirim');
+                return;
+            }
+
+            piItems = ppnInvoiceItems.map(item => {
+                const calcFromQty = item.qty * item.unitPrice;
+                const base = item.customTotal !== null && item.customTotal > 0 ? item.customTotal : calcFromQty;
+                const res = computeTax(base, item.mode);
+                const unitDpp = item.unitPrice > 0
+                    ? (item.mode === 'gross' ? item.unitPrice / 1.11 : item.unitPrice)
+                    : (item.qty > 0 ? res.dppMurni / item.qty : 0);
+
+                return {
+                    name: item.name,
+                    qty: item.qty,
+                    unit: item.unit,
+                    price: Math.round(unitDpp * 100) / 100,
+                    disc: ''
+                };
+            });
+
+            if (detectedPoNumber && !document.getElementById('inp-cust-ref').value.trim()) {
+                document.getElementById('inp-cust-ref').value = detectedPoNumber;
+            }
+
+            document.getElementById('sel-ppn-mode').value = '11_pmk';
+            renderItemInputs();
+            updatePreview();
+            switchModule('pi');
+            showToast(`${piItems.length} barang dipindahkan ke Proforma Invoice (PPN 11% PMK 131/2024)`);
+        }
+
         function copyRawNumber(numStr) {
-            const cleanNumber = numStr.replace(/^Rp\s*/i, '').replace(/\./g, '').trim();
-            copyToClipboard(cleanNumber, `Angka bersih disalin: ${cleanNumber}`);
+            copyToClipboard(numStr, `Angka bersih disalin: ${numStr}`);
         }
 
         function copyValue(elementId) {
-            const rawText = document.getElementById(elementId).textContent;
-            const cleanNumber = rawText.replace(/^Rp\s*/i, '').replace(/\./g, '').trim();
+            const rawText = document.getElementById(elementId).textContent || '';
+            const cleanNumber = rawText.replace(/Rp\s*/gi, '').replace(/\./g, '').trim();
             copyToClipboard(cleanNumber, `Angka bersih disalin: ${cleanNumber}`);
         }
 
         function copySummary() {
-            const dppMurni = document.getElementById('res-dpp-murni').textContent.replace(/^Rp\s*/i, '').replace(/\./g, '').trim();
-            const dppLain = document.getElementById('res-dpp-lain').textContent.replace(/^Rp\s*/i, '').replace(/\./g, '').trim();
-            const ppn = document.getElementById('res-ppn').textContent.replace(/^Rp\s*/i, '').replace(/\./g, '').trim();
-            const total = document.getElementById('res-total').textContent.replace(/^Rp\s*/i, '').replace(/\./g, '').trim();
+            const dppMurni = (document.getElementById('res-dpp-murni').textContent || '').replace(/Rp\s*/gi, '').replace(/\./g, '').trim();
+            const dppLain = (document.getElementById('res-dpp-lain').textContent || '').replace(/Rp\s*/gi, '').replace(/\./g, '').trim();
+            const ppn = (document.getElementById('res-ppn').textContent || '').replace(/Rp\s*/gi, '').replace(/\./g, '').trim();
+            const total = (document.getElementById('res-total').textContent || '').replace(/Rp\s*/gi, '').replace(/\./g, '').trim();
             const product = document.getElementById('input-product-name').value || 'Pupuk Non-Subsidi';
 
             const summary = [
@@ -2258,13 +2351,12 @@
                 `Total Tagihan: ${total}`
             ].join('\n');
 
-            copyToClipboard(summary, 'Ringkasan perhitungan disalin!');
+            copyToClipboard(summary, 'Ringkasan angka bersih berhasil disalin!');
         }
 
-        /* Inisialisasi saat halaman dimuat */
         window.addEventListener('DOMContentLoaded', () => {
-            loadDraftPI();
             refreshDropdowns();
+            loadDraftPI();
             renderItemInputs();
             updatePreview();
             calculateQuick();
