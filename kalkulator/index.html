@@ -1,0 +1,51 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f3f6ef"><title>Kalkulator PPN · Santani</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6ef;color:#133d32;font:16px system-ui,sans-serif}main{max-width:500px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}header,section,nav,.row,label,button{display:flex;align-items:center;justify-content:space-between;gap:8px}header{justify-content:start;font-weight:700;font-size:14px}svg{width:36px;height:36px}h1{font-size:28px;letter-spacing:-1px;margin:18px 0 14px}section,article{padding:18px;border-radius:23px;box-shadow:0 6px 24px #173d3010}section{display:block;background:white}nav{background:#eff3ef;border-radius:15px;padding:4px;gap:2px}button{justify-content:center;cursor:pointer;background:transparent;border:none;color:inherit;min-height:46px;font:650 14px system-ui;border-radius:12px;flex:1;padding:4px;touch-action:manipulation}button[aria-pressed=true]{background:#14684f;color:white}button:active{opacity:.7}label{font-size:14px;font-weight:600;margin:16px 0 6px}input{width:100%;min-width:0;border:1px solid #ccdad2;border-radius:12px;padding:12px;background:#fbfcfa;color:inherit;font:bold 18px system-ui}#price{font-size:24px}input:focus{outline:2px solid #18815e}.row>div{flex:1;min-width:0}article{margin:14px 0;background:radial-gradient(circle at 110% -30%,#338264,transparent 52%),#103f34;color:white}small{font-size:13px;color:#526b60}article small{color:#cfeddf}strong{display:block;color:#d9fb91;font-size:clamp(24px,8vw,35px);letter-spacing:-1px;margin:3px 0 15px;overflow-wrap:anywhere}article .row{font-size:14px;padding:6px 0;flex-wrap:wrap}b{overflow-wrap:anywhere}article .row:last-child{border-top:1px solid #ffffff40;margin-top:8px;padding-top:14px;font-size:16px}#copy{background:#14684f;color:white;flex:2}#reset{border:1px solid #b7c9bd}footer{text-align:center;margin-top:14px}dialog{border:none;border-radius:16px;width:min(90%,420px)}textarea{width:100%;font:16px system-ui}#choices button{margin-top:8px;width:100%;background:#eff3ef}#error{color:#af3413}
+</style>
+<main><header><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#14684f"/><path fill="#d9fb91" d="M12 26Q6 11 31 8Q32 29 15 28L26 14Z"/><path stroke="white" stroke-width="2" d="M9 32L23 17"/></svg>PT Santani Agro Lestari</header>
+<h1>Kalkulator PPN</h1><section>
+<nav aria-label="Jenis harga"><button id="gross" aria-pressed="true">Sudah PPN</button><button id="net" aria-pressed="false">Belum PPN</button></nav>
+<label for="price">Harga per satuan (Rp)</label><input inputmode="decimal" id="price" placeholder="0,00" autocomplete="off">
+<div class="row"><div><label for="qty">Jumlah</label><input id="qty" inputmode="decimal" value="1"></div><div><label for="unit">Satuan</label><input id="unit" value="kg" maxlength="12"></div></div><div id="choices"></div><div id="error" role="alert"></div></section>
+<article aria-live="polite"><small>PPN efektif 11% · 12% × DPP nilai lain</small><strong id="tax"></strong>
+<div class="row"><span id="each"></span><b id="single"></b></div>
+<div class="row">Harga sebelum PPN<b id="base"></b></div>
+<div class="row">DPP nilai lain (11/12)<b id="dpp"></b></div>
+<div class="row">Total termasuk PPN<b id="total"></b></div></article>
+<div class="row"><button id="reset">Reset</button><button id="copy">Salin rincian</button></div>
+<footer><small>Desimal bisa pakai koma atau titik. Hasil dibulatkan ke dua angka desimal.</small></footer>
+<dialog><p>Salin rincian berikut</p><textarea readonly rows="10"></textarea><button onclick="this.parentElement.close()">Tutup</button></dialog></main>
+<script>
+const el=id=>document.getElementById(id),money=n=>'Rp'+n.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
+let included=true,summary='';
+const decimal={price:false,qty:false};
+function number(id){
+let v=el(id).value.trim().replace(/^rp\s*/i,'');
+if(!/^[\d.,]+$/.test(v))return NaN;
+let i=Math.max(v.lastIndexOf(','),v.lastIndexOf('.'));
+if(i<0)return Number(v);
+let sep=v[i],other=sep===','?'.':',',a=v.slice(0,i),b=v.slice(i+1);
+if(/^([1-9]\d{0,2})[.,]\d{3}$/.test(v)){
+let use=decimal[id]||false;
+let btn=document.createElement('button');
+btn.textContent=(id==='qty'?'Jumlah':'Harga')+' dibaca '+(use?a+','+b:a+'.'+b)+' · Ubah ke '+(use?a+'.'+b:a+','+b);
+btn.onclick=()=>{decimal[id]=!use;update()};el('choices').append(btn);
+return Number(a+(use?'.':'')+b)}
+if(a.includes(sep))return /^\d{1,3}([.,])\d{3}(?:\1\d{3})+$/.test(v)?Number(v.replace(/[.,]/g,'')):NaN;
+if(a.includes(other)&&!/^\d{1,3}([.,])\d{3}(?:\1\d{3})*$/.test(a))return NaN;
+return a||b?Number(a.split(other).join('')+'.'+b):NaN}
+function update(){el("choices").replaceChildren();
+let p=number('price'),q=number('qty'),u=el('unit').value.trim()||'unit',valid=p>=0&&q>0&&p*q<1e14;
+el('error').textContent=valid||!el('price').value?'':'Cek harga dan jumlah. Jumlah harus positif dan nilai transaksi di bawah 100 triliun.';
+let amount=p*q,base=included?amount/1.11:amount;
+el('each').textContent='Sebelum PPN / '+u;
+for(let [id,n] of Object.entries({tax:base*.11,single:base/q,base,dpp:base*11/12,total:included?amount:base*1.11}))el(id).textContent=valid?money(n):'—';
+el('copy').disabled=!valid;el('copy').textContent='Salin rincian';
+summary=[q.toLocaleString('id-ID',{maximumFractionDigits:8})+' '+u+' × '+money(p)+(included?' (sudah PPN)':' (belum PPN)'),'Sebelum PPN / '+u+' '+el('single').textContent,'Harga sebelum PPN '+money(base),'DPP nilai lain '+money(base*11/12),'PPN '+money(base*.11),'Total termasuk PPN '+el('total').textContent].join('\n')}
+function mode(g){included=g;el('gross').setAttribute('aria-pressed',g);el('net').setAttribute('aria-pressed',!g);update()}
+el('gross').onclick=()=>mode(true);el('net').onclick=()=>mode(false);
+document.querySelectorAll('input').forEach(i=>i.oninput=()=>{decimal[i.id]=false;update()});
+el('reset').onclick=()=>{decimal.qty=decimal.price=false;el('price').value='';el('qty').value='1';el('unit').value='kg';mode(true);el('price').focus()};
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary);el('copy').textContent='Tersalin ✓'}catch{let t=document.querySelector('textarea');t.value=summary;document.querySelector('dialog').showModal();t.select()}};
+update()
+</script></html>
